@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: notification-service
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: travely
+    password: travely
+    listener:
+      simple:
+        retry:
+          enabled: true
+          initial-interval: 2s
+          multiplier: 2
+          max-retries: 3
+
+  mail:
+    host: localhost
+    port: 1025
+
+travely:
+  mail:
+    from: no-reply@travely.com
+  frontend-url: http://localhost:5173

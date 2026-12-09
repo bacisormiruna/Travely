@@ -15,6 +15,12 @@ spring:
   flyway:
     enabled: true
 
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: travely
+    password: travely
+
 server:
   port: 8081
 
@@ -25,3 +31,5 @@ travely:
   admin:
     email: ${ADMIN_EMAIL:admin@travely.com}
     password: ${ADMIN_PASSWORD:Admin12345!}
+  password-reset:
+    expiration-minutes: 30

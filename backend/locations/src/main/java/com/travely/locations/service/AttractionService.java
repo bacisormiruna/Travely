@@ -4,9 +4,12 @@ import com.travely.locations.attraction.*;
 import com.travely.locations.common.PageResponse;
 import com.travely.locations.exceptions.ResourceNotFoundException;
 import com.travely.locations.location.Location;
+import com.travely.locations.messaging.AttractionDeletedEvent;
+import com.travely.locations.messaging.AttractionUpsertedEvent;
 import com.travely.locations.repository.AttractionRepository;
 import com.travely.locations.repository.LocationRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +21,7 @@ public class AttractionService {
 
     private final AttractionRepository attractionRepository;
     private final LocationRepository locationRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public PageResponse<AttractionResponse> search(Long locationId, Category category, String name, Pageable pageable) {
@@ -35,13 +39,16 @@ public class AttractionService {
     public AttractionResponse create(AttractionRequest request) {
         Attraction attraction = new Attraction();
         applyRequest(attraction, request);
-        return AttractionResponse.from(attractionRepository.save(attraction));
+        Attraction saved = attractionRepository.save(attraction);
+        publishUpserted(saved);
+        return AttractionResponse.from(saved);
     }
 
     @Transactional
     public AttractionResponse update(Long id, AttractionRequest request) {
         Attraction attraction = getAttractionOrThrow(id);
         applyRequest(attraction, request);
+        publishUpserted(attraction);                              // NOU
         return AttractionResponse.from(attraction);
     }
 
@@ -51,6 +58,7 @@ public class AttractionService {
             throw new ResourceNotFoundException("Attraction with id %d not found".formatted(id));
         }
         attractionRepository.deleteById(id);
+        eventPublisher.publishEvent(new AttractionDeletedEvent(id));
     }
 
     private Attraction getAttractionOrThrow(Long id) {
@@ -71,5 +79,13 @@ public class AttractionService {
         attraction.setLatitude(request.latitude());
         attraction.setLongitude(request.longitude());
         attraction.setEntryPrice(request.entryPrice());
+    }
+
+    private void publishUpserted(Attraction attraction) {
+        eventPublisher.publishEvent(new AttractionUpsertedEvent(
+                attraction.getId(),
+                attraction.getName(),
+                attraction.getLocation().getName()
+        ));
     }
 }

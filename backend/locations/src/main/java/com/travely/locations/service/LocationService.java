@@ -5,9 +5,11 @@ import com.travely.locations.exceptions.ResourceNotFoundException;
 import com.travely.locations.location.Location;
 import com.travely.locations.location.LocationRequest;
 import com.travely.locations.location.LocationResponse;
+import com.travely.locations.messaging.AttractionUpsertedEvent;
 import com.travely.locations.repository.AttractionRepository;
 import com.travely.locations.repository.LocationRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +22,7 @@ public class LocationService {
 
     private final LocationRepository locationRepository;
     private final AttractionRepository attractionRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public List<LocationResponse> findAll() {
@@ -52,7 +55,9 @@ public class LocationService {
         if (locationRepository.existsByNameIgnoreCaseAndCountryIgnoreCaseAndIdNot(request.name(), request.country(), id)) {
             throw new ConflictException("Location '%s, %s' already exists".formatted(request.name(), request.country()));
         }
-
+        attractionRepository.findAllByLocationId(location.getId())
+                .forEach(a -> eventPublisher.publishEvent(new AttractionUpsertedEvent(
+                        a.getId(), a.getName(), location.getName())));
         applyRequest(location, request);
         return LocationResponse.from(location);
     }

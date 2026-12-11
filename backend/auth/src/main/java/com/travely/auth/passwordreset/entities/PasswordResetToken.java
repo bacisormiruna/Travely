@@ -1,4 +1,4 @@
-package com.travely.auth.passwordreset;
+package com.travely.auth.passwordreset.entities;
 
 import com.travely.auth.user.User;
 import jakarta.persistence.*;

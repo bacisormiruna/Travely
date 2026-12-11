@@ -28,11 +28,12 @@ public class JwtService {
         Instant now = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("travely-auth")                    // iss
-                .issuedAt(now)                             // iat
-                .expiresAt(now.plus(expiration))           // exp
-                .subject(user.getId().toString())          // sub
+                .issuer("travely-auth")
+                .issuedAt(now)
+                .expiresAt(now.plus(expiration))
+                .subject(user.getId().toString())
                 .claim("email", user.getEmail())
+                .claim("name", user.getFirstName() + " " + user.getLastName())
                 .claim("role", user.getRole().name())
                 .build();
 

@@ -1,7 +1,7 @@
 package com.travely.auth.passwordreset.service;
 
 import com.travely.auth.exceptions.InvalidResetTokenException;
-import com.travely.auth.passwordreset.PasswordResetToken;
+import com.travely.auth.passwordreset.entities.PasswordResetToken;
 import com.travely.auth.passwordreset.event.PasswordResetRequestedEvent;
 import com.travely.auth.passwordreset.repository.PasswordResetTokenRepository;
 import com.travely.auth.user.User;

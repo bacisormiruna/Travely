@@ -17,6 +17,11 @@ spring:
               predicates:
                 - Path=/api/auth/**
 
+            - id: engagement
+              uri: http://localhost:8084
+              predicates:
+                - Path=/api/reviews/**,/api/wishlist/**
+
           globalcors:
             cors-configurations:
               '[/**]':

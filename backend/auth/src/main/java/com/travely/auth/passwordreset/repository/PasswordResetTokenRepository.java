@@ -1,6 +1,6 @@
 package com.travely.auth.passwordreset.repository;
 
-import com.travely.auth.passwordreset.PasswordResetToken;
+import com.travely.auth.passwordreset.entities.PasswordResetToken;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

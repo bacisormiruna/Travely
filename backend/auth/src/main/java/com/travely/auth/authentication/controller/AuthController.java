@@ -28,11 +28,14 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-        AuthResult result = authService.login(request);
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, refreshTokenCookie.create(result.refreshToken()).toString())
-                .body(result.response());
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+        LoginResult result = authService.login(request);
+
+        ResponseEntity.BodyBuilder response = ResponseEntity.ok();
+        if (result.refreshToken() != null) {
+            response.header(HttpHeaders.SET_COOKIE, refreshTokenCookie.create(result.refreshToken()).toString());
+        }
+        return response.body(result.response());
     }
 
     @PostMapping("/refresh")
@@ -49,6 +52,14 @@ public class AuthController {
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, refreshTokenCookie.clear().toString())
                 .build();
+    }
+
+    @PostMapping("/login/2fa")
+    public ResponseEntity<AuthResponse> loginWithMfa(@Valid @RequestBody MfaLoginRequest request) {
+        AuthResult result = authService.completeMfaLogin(request.mfaToken(), request.code());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, refreshTokenCookie.create(result.refreshToken()).toString())
+                .body(result.response());
     }
 
     @GetMapping("/me")

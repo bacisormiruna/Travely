@@ -1,13 +1,12 @@
 package com.travely.auth.authentication.service;
 
-import com.travely.auth.authentication.dtos.AuthResponse;
-import com.travely.auth.authentication.dtos.LoginRequest;
-import com.travely.auth.authentication.dtos.RegisterRequest;
-import com.travely.auth.authentication.dtos.UserResponse;
+import com.travely.auth.authentication.dtos.*;
 import com.travely.auth.authentication.mappers.UserMapper;
 import com.travely.auth.exceptions.ConflictException;
 import com.travely.auth.exceptions.InvalidCredentialsException;
+import com.travely.auth.exceptions.InvalidRefreshTokenException;
 import com.travely.auth.exceptions.ResourceNotFoundException;
+import com.travely.auth.refreshtoken.service.RefreshTokenService;
 import com.travely.auth.user.Role;
 import com.travely.auth.user.User;
 import com.travely.auth.user.repository.UserRepository;
@@ -26,6 +25,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final UserMapper userMapper;
+    private final RefreshTokenService refreshTokenService;
 
     @Transactional
     public UserResponse register(RegisterRequest request) {
@@ -45,15 +45,14 @@ public class AuthService {
         return userMapper.toResponse(userRepository.save(user));
     }
 
-    @Transactional(readOnly = true)
-    public AuthResponse login(LoginRequest request) {
+    @Transactional
+    public AuthResult login(LoginRequest request) {
         User user = userRepository.findByEmail(normalizeEmail(request.email()))
                 .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
                 .orElseThrow(InvalidCredentialsException::new);
 
-        String token = jwtService.generateToken(user);
-
-        return new AuthResponse(token, "Bearer", jwtService.getExpirationSeconds(), userMapper.toResponse(user));
+        String refreshToken = refreshTokenService.createFor(user);
+        return new AuthResult(buildAuthResponse(user), refreshToken);
     }
 
     @Transactional(readOnly = true)
@@ -65,5 +64,21 @@ public class AuthService {
 
     private String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
+    public AuthResult refresh(String rawRefreshToken) {
+        RefreshTokenService.Rotation rotation = refreshTokenService.rotate(rawRefreshToken);
+        return new AuthResult(buildAuthResponse(rotation.user()), rotation.newRawToken());
+    }
+
+    @Transactional
+    public void logout(String rawRefreshToken) {
+        refreshTokenService.revoke(rawRefreshToken);
+    }
+
+    private AuthResponse buildAuthResponse(User user) {
+        String accessToken = jwtService.generateToken(user);
+        return new AuthResponse(accessToken, "Bearer", jwtService.getExpirationSeconds(), userMapper.toResponse(user));
     }
 }

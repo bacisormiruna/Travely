@@ -1,8 +1,8 @@
 package com.travely.locations.controller;
 
-import com.travely.locations.attraction.AttractionRequest;
-import com.travely.locations.attraction.AttractionResponse;
-import com.travely.locations.attraction.Category;
+import com.travely.locations.dtos.attractions.AttractionRequest;
+import com.travely.locations.dtos.attractions.AttractionResponse;
+import com.travely.locations.enums.Category;
 import com.travely.locations.common.PageResponse;
 import com.travely.locations.service.AttractionService;
 import jakarta.validation.Valid;

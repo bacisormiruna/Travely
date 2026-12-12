@@ -1,5 +1,6 @@
-package com.travely.locations.attraction;
+package com.travely.locations.dtos.attractions;
 
+import com.travely.locations.enums.Category;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;

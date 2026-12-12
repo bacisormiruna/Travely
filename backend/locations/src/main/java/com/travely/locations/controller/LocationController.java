@@ -1,7 +1,7 @@
 package com.travely.locations.controller;
 
-import com.travely.locations.location.LocationRequest;
-import com.travely.locations.location.LocationResponse;
+import com.travely.locations.dtos.locations.LocationRequest;
+import com.travely.locations.dtos.locations.LocationResponse;
 import com.travely.locations.service.LocationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

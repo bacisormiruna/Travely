@@ -1,4 +1,4 @@
-package com.travely.auth.authentication;
+package com.travely.auth.authentication.dtos;
 
 public record AuthResponse(
         String accessToken,

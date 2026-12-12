@@ -1,20 +1,13 @@
-package com.travely.locations.attraction;
+package com.travely.locations.mappers;
 
-import java.math.BigDecimal;
+import com.travely.locations.dtos.attractions.AttractionResponse;
+import com.travely.locations.entities.attractions.Attraction;
+import org.springframework.stereotype.Component;
 
-public record AttractionResponse(
-        Long id,
-        String name,
-        String description,
-        Category category,
-        Long locationId,
-        String locationName,
-        Double latitude,
-        Double longitude,
-        BigDecimal entryPrice,
-        boolean hasAudio
-) {
-    public static AttractionResponse from(Attraction attraction) {
+@Component
+public class AttractionMapper {
+
+    public AttractionResponse toResponse(Attraction attraction) {
         return new AttractionResponse(
                 attraction.getId(),
                 attraction.getName(),

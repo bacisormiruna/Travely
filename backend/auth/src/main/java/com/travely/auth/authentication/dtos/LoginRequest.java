@@ -1,4 +1,4 @@
-package com.travely.auth.authentication;
+package com.travely.auth.authentication.dtos;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

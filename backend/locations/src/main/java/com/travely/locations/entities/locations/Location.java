@@ -1,4 +1,4 @@
-package com.travely.locations.location;
+package com.travely.locations.entities.locations;
 
 import jakarta.persistence.*;
 import lombok.Getter;

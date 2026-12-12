@@ -48,4 +48,14 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleInvalidRefreshToken(InvalidRefreshTokenException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
+
+    @ExceptionHandler(InvalidMfaCodeException.class)
+    public ProblemDetail handleInvalidMfaCode(InvalidMfaCodeException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidMfaChallengeException.class)
+    public ProblemDetail handleInvalidMfaChallenge(InvalidMfaChallengeException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
 }

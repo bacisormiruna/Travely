@@ -2,10 +2,8 @@ package com.travely.auth.authentication.service;
 
 import com.travely.auth.authentication.dtos.*;
 import com.travely.auth.authentication.mappers.UserMapper;
-import com.travely.auth.exceptions.ConflictException;
-import com.travely.auth.exceptions.InvalidCredentialsException;
-import com.travely.auth.exceptions.InvalidRefreshTokenException;
-import com.travely.auth.exceptions.ResourceNotFoundException;
+import com.travely.auth.exceptions.*;
+import com.travely.auth.mfa.service.MfaChallengeService;
 import com.travely.auth.refreshtoken.service.RefreshTokenService;
 import com.travely.auth.user.Role;
 import com.travely.auth.user.User;
@@ -26,6 +24,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final UserMapper userMapper;
     private final RefreshTokenService refreshTokenService;
+    private final MfaChallengeService mfaChallengeService;
 
     @Transactional
     public UserResponse register(RegisterRequest request) {
@@ -46,13 +45,18 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthResult login(LoginRequest request) {
+    public LoginResult login(LoginRequest request) {
         User user = userRepository.findByEmail(normalizeEmail(request.email()))
                 .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
                 .orElseThrow(InvalidCredentialsException::new);
 
+        if (user.isTotpEnabled()) {
+            String mfaToken = mfaChallengeService.create(user);
+            return new LoginResult(LoginResponse.mfaRequired(mfaToken), null);
+        }
+
         String refreshToken = refreshTokenService.createFor(user);
-        return new AuthResult(buildAuthResponse(user), refreshToken);
+        return new LoginResult(LoginResponse.completed(buildAuthResponse(user)), refreshToken);
     }
 
     @Transactional(readOnly = true)
@@ -80,5 +84,12 @@ public class AuthService {
     private AuthResponse buildAuthResponse(User user) {
         String accessToken = jwtService.generateToken(user);
         return new AuthResponse(accessToken, "Bearer", jwtService.getExpirationSeconds(), userMapper.toResponse(user));
+    }
+
+    @Transactional(noRollbackFor = InvalidMfaCodeException.class)
+    public AuthResult completeMfaLogin(String mfaToken, String code) {
+        User user = mfaChallengeService.complete(mfaToken, code);
+        String refreshToken = refreshTokenService.createFor(user);
+        return new AuthResult(buildAuthResponse(user), refreshToken);
     }
 }

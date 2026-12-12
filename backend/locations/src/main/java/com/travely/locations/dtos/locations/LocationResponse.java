@@ -1,4 +1,6 @@
-package com.travely.locations.location;
+package com.travely.locations.dtos.locations;
+
+import com.travely.locations.entities.locations.Location;
 
 public record LocationResponse(
         Long id,

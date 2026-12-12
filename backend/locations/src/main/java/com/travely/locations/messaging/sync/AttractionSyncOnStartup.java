@@ -1,6 +1,8 @@
-package com.travely.locations.messaging;
+package com.travely.locations.messaging.sync;
 
-import com.travely.locations.attraction.Attraction;
+import com.travely.locations.entities.attractions.Attraction;
+import com.travely.locations.messaging.events.AttractionUpsertedEvent;
+import com.travely.locations.messaging.publisher.AttractionEventPublisher;
 import com.travely.locations.repository.AttractionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

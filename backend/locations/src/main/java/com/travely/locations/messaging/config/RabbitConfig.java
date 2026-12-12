@@ -1,4 +1,4 @@
-package com.travely.locations.messaging;
+package com.travely.locations.messaging.config;
 
 import org.springframework.amqp.core.ExchangeBuilder;
 import org.springframework.amqp.core.TopicExchange;

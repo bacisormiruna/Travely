@@ -1,4 +1,4 @@
-package com.travely.locations.location;
+package com.travely.locations.dtos.locations;
 
 import jakarta.validation.constraints.*;
 

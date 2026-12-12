@@ -2,10 +2,10 @@ package com.travely.locations.service;
 
 import com.travely.locations.exceptions.ConflictException;
 import com.travely.locations.exceptions.ResourceNotFoundException;
-import com.travely.locations.location.Location;
-import com.travely.locations.location.LocationRequest;
-import com.travely.locations.location.LocationResponse;
-import com.travely.locations.messaging.AttractionUpsertedEvent;
+import com.travely.locations.entities.locations.Location;
+import com.travely.locations.dtos.locations.LocationRequest;
+import com.travely.locations.dtos.locations.LocationResponse;
+import com.travely.locations.messaging.events.AttractionUpsertedEvent;
 import com.travely.locations.repository.AttractionRepository;
 import com.travely.locations.repository.LocationRepository;
 import lombok.RequiredArgsConstructor;

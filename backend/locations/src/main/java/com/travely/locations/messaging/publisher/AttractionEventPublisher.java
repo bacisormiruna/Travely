@@ -1,5 +1,8 @@
-package com.travely.locations.messaging;
+package com.travely.locations.messaging.publisher;
 
+import com.travely.locations.messaging.config.RabbitConfig;
+import com.travely.locations.messaging.events.AttractionDeletedEvent;
+import com.travely.locations.messaging.events.AttractionUpsertedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;

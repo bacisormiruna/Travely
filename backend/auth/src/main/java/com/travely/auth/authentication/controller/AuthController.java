@@ -1,9 +1,9 @@
 package com.travely.auth.authentication.controller;
 
-import com.travely.auth.authentication.AuthResponse;
-import com.travely.auth.authentication.LoginRequest;
-import com.travely.auth.authentication.RegisterRequest;
-import com.travely.auth.authentication.UserResponse;
+import com.travely.auth.authentication.dtos.AuthResponse;
+import com.travely.auth.authentication.dtos.LoginRequest;
+import com.travely.auth.authentication.dtos.RegisterRequest;
+import com.travely.auth.authentication.dtos.UserResponse;
 import com.travely.auth.authentication.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -1,6 +1,6 @@
 package com.travely.locations.repository;
 
-import com.travely.locations.location.Location;
+import com.travely.locations.entities.locations.Location;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface LocationRepository extends JpaRepository<Location, Long> {

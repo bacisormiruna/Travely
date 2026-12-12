@@ -1,9 +1,10 @@
 package com.travely.auth.authentication.service;
 
-import com.travely.auth.authentication.AuthResponse;
-import com.travely.auth.authentication.LoginRequest;
-import com.travely.auth.authentication.RegisterRequest;
-import com.travely.auth.authentication.UserResponse;
+import com.travely.auth.authentication.dtos.AuthResponse;
+import com.travely.auth.authentication.dtos.LoginRequest;
+import com.travely.auth.authentication.dtos.RegisterRequest;
+import com.travely.auth.authentication.dtos.UserResponse;
+import com.travely.auth.authentication.mappers.UserMapper;
 import com.travely.auth.exceptions.ConflictException;
 import com.travely.auth.exceptions.InvalidCredentialsException;
 import com.travely.auth.exceptions.ResourceNotFoundException;
@@ -15,6 +16,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -22,6 +25,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final UserMapper userMapper;
 
     @Transactional
     public UserResponse register(RegisterRequest request) {
@@ -38,7 +42,7 @@ public class AuthService {
         user.setLastName(request.lastName().trim());
         user.setRole(Role.TOURIST);
 
-        return UserResponse.from(userRepository.save(user));
+        return userMapper.toResponse(userRepository.save(user));
     }
 
     @Transactional(readOnly = true)
@@ -49,17 +53,17 @@ public class AuthService {
 
         String token = jwtService.generateToken(user);
 
-        return new AuthResponse(token, "Bearer", jwtService.getExpirationSeconds(), UserResponse.from(user));
+        return new AuthResponse(token, "Bearer", jwtService.getExpirationSeconds(), userMapper.toResponse(user));
     }
 
     @Transactional(readOnly = true)
     public UserResponse getCurrentUser(Long userId) {
         return userRepository.findById(userId)
-                .map(UserResponse::from)
+                .map(userMapper::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 
     private String normalizeEmail(String email) {
-        return email.trim().toLowerCase();
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 }

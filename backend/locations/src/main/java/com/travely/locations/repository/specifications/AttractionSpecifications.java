@@ -1,5 +1,7 @@
-package com.travely.locations.attraction;
+package com.travely.locations.repository.specifications;
 
+import com.travely.locations.entities.attractions.Attraction;
+import com.travely.locations.enums.Category;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 

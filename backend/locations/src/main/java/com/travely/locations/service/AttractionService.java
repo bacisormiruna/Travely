@@ -1,19 +1,23 @@
 package com.travely.locations.service;
 
-import com.travely.locations.attraction.*;
 import com.travely.locations.common.PageResponse;
+import com.travely.locations.dtos.attractions.AttractionRequest;
+import com.travely.locations.dtos.attractions.AttractionResponse;
+import com.travely.locations.entities.attractions.Attraction;
+import com.travely.locations.enums.Category;
 import com.travely.locations.exceptions.ResourceNotFoundException;
-import com.travely.locations.location.Location;
-import com.travely.locations.messaging.AttractionDeletedEvent;
-import com.travely.locations.messaging.AttractionUpsertedEvent;
+import com.travely.locations.entities.locations.Location;
+import com.travely.locations.mappers.AttractionMapper;
+import com.travely.locations.messaging.events.AttractionDeletedEvent;
+import com.travely.locations.messaging.events.AttractionUpsertedEvent;
 import com.travely.locations.repository.AttractionRepository;
 import com.travely.locations.repository.LocationRepository;
+import com.travely.locations.repository.specifications.AttractionSpecifications;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 
 @Service
 @RequiredArgsConstructor
@@ -22,17 +26,18 @@ public class AttractionService {
     private final AttractionRepository attractionRepository;
     private final LocationRepository locationRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final AttractionMapper attractionMapper;
 
     @Transactional(readOnly = true)
     public PageResponse<AttractionResponse> search(Long locationId, Category category, String name, Pageable pageable) {
         var spec = AttractionSpecifications.withFilters(locationId, category, name);
-        var page = attractionRepository.findAll(spec, pageable).map(AttractionResponse::from);
+        var page = attractionRepository.findAll(spec, pageable).map(attractionMapper::toResponse);
         return PageResponse.from(page);
     }
 
     @Transactional(readOnly = true)
     public AttractionResponse findById(Long id) {
-        return AttractionResponse.from(getAttractionOrThrow(id));
+        return attractionMapper.toResponse(getAttractionOrThrow(id));
     }
 
     @Transactional
@@ -41,7 +46,7 @@ public class AttractionService {
         applyRequest(attraction, request);
         Attraction saved = attractionRepository.save(attraction);
         publishUpserted(saved);
-        return AttractionResponse.from(saved);
+        return attractionMapper.toResponse(saved);
     }
 
     @Transactional
@@ -49,7 +54,7 @@ public class AttractionService {
         Attraction attraction = getAttractionOrThrow(id);
         applyRequest(attraction, request);
         publishUpserted(attraction);                              // NOU
-        return AttractionResponse.from(attraction);
+        return attractionMapper.toResponse(attraction);
     }
 
     @Transactional

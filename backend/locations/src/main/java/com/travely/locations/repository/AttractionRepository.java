@@ -1,6 +1,6 @@
 package com.travely.locations.repository;
 
-import com.travely.locations.attraction.Attraction;
+import com.travely.locations.entities.attractions.Attraction;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;

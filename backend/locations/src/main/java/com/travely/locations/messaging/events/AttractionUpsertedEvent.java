@@ -1,4 +1,4 @@
-package com.travely.locations.messaging;
+package com.travely.locations.messaging.events;
 
 public record AttractionUpsertedEvent(
         Long attractionId,

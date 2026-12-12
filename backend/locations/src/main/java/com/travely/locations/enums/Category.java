@@ -1,4 +1,4 @@
-package com.travely.locations.attraction;
+package com.travely.locations.enums;
 
 public enum Category {
     MUSEUM,

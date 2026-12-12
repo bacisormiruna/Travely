@@ -1,6 +1,7 @@
-package com.travely.locations.attraction;
+package com.travely.locations.entities.attractions;
 
-import com.travely.locations.location.Location;
+import com.travely.locations.enums.Category;
+import com.travely.locations.entities.locations.Location;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

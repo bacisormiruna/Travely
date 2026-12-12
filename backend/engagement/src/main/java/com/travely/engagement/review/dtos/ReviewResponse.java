@@ -1,6 +1,5 @@
 package com.travely.engagement.review.dtos;
 
-import com.travely.engagement.review.entities.Review;
 
 import java.time.LocalDateTime;
 

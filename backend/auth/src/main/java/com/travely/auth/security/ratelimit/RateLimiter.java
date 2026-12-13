@@ -1,22 +1,25 @@
 package com.travely.auth.security.ratelimit;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.travely.auth.exceptions.TooManyRequestsException;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.TimeUnit;
 
 @Component
 public class RateLimiter {
 
-    private final Map<String, Deque<Long>> hits = new ConcurrentHashMap<>();
+    static final long MAX_KEYS = 100_000;
+
+    private final Cache<String, Deque<Long>> hits = Caffeine.newBuilder()
+            .maximumSize(MAX_KEYS)
+            .expireAfterAccess(RateLimitRule.LONGEST_WINDOW)
+            .build();
 
     public void consume(RateLimitRule rule, String subject) {
-        Deque<Long> timestamps = timestampsFor(rule, subject);
+        Deque<Long> timestamps = hits.get(key(rule, subject), k -> new ArrayDeque<>());
         long now = System.currentTimeMillis();
 
         synchronized (timestamps) {
@@ -27,7 +30,10 @@ public class RateLimiter {
     }
 
     public void ensureAllowed(RateLimitRule rule, String subject) {
-        Deque<Long> timestamps = timestampsFor(rule, subject);
+        Deque<Long> timestamps = hits.getIfPresent(key(rule, subject));
+        if (timestamps == null) {
+            return;
+        }
         long now = System.currentTimeMillis();
 
         synchronized (timestamps) {
@@ -37,29 +43,19 @@ public class RateLimiter {
     }
 
     public void record(RateLimitRule rule, String subject) {
-        Deque<Long> timestamps = timestampsFor(rule, subject);
+        Deque<Long> timestamps = hits.get(key(rule, subject), k -> new ArrayDeque<>());
         synchronized (timestamps) {
             timestamps.addLast(System.currentTimeMillis());
         }
     }
 
     public void reset(RateLimitRule rule, String subject) {
-        hits.remove(key(rule, subject));
-    }
-
-    @Scheduled(fixedRate = 10, timeUnit = TimeUnit.MINUTES)
-    public void cleanup() {
-        long cutoff = System.currentTimeMillis() - RateLimitRule.LONGEST_WINDOW.toMillis();
-        hits.entrySet().removeIf(entry -> {
-            synchronized (entry.getValue()) {
-                Long last = entry.getValue().peekLast();
-                return last == null || last < cutoff;
+        Deque<Long> timestamps = hits.getIfPresent(key(rule, subject));
+        if (timestamps != null) {
+            synchronized (timestamps) {
+                timestamps.clear();
             }
-        });
-    }
-
-    private Deque<Long> timestampsFor(RateLimitRule rule, String subject) {
-        return hits.computeIfAbsent(key(rule, subject), k -> new ArrayDeque<>());
+        }
     }
 
     private void removeExpired(Deque<Long> timestamps, RateLimitRule rule, long now) {

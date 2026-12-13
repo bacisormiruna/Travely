@@ -5,6 +5,8 @@ import com.travely.auth.authentication.mappers.UserMapper;
 import com.travely.auth.exceptions.*;
 import com.travely.auth.mfa.service.MfaChallengeService;
 import com.travely.auth.refreshtoken.service.RefreshTokenService;
+import com.travely.auth.security.ratelimit.RateLimitRule;
+import com.travely.auth.security.ratelimit.RateLimiter;
 import com.travely.auth.user.Role;
 import com.travely.auth.user.User;
 import com.travely.auth.user.repository.UserRepository;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +28,7 @@ public class AuthService {
     private final UserMapper userMapper;
     private final RefreshTokenService refreshTokenService;
     private final MfaChallengeService mfaChallengeService;
+    private final RateLimiter rateLimiter;
 
     @Transactional
     public UserResponse register(RegisterRequest request) {
@@ -46,9 +50,20 @@ public class AuthService {
 
     @Transactional
     public LoginResult login(LoginRequest request) {
-        User user = userRepository.findByEmail(normalizeEmail(request.email()))
-                .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
-                .orElseThrow(InvalidCredentialsException::new);
+        String email = normalizeEmail(request.email());
+
+        rateLimiter.ensureAllowed(RateLimitRule.FAILED_LOGIN_PER_EMAIL, email);
+
+        Optional<User> match = userRepository.findByEmail(email)
+                .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()));
+
+        if (match.isEmpty()) {
+            rateLimiter.record(RateLimitRule.FAILED_LOGIN_PER_EMAIL, email);
+            throw new InvalidCredentialsException();
+        }
+
+        User user = match.get();
+        rateLimiter.reset(RateLimitRule.FAILED_LOGIN_PER_EMAIL, email);
 
         if (user.isTotpEnabled()) {
             String mfaToken = mfaChallengeService.create(user);

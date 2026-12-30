@@ -11,7 +11,6 @@ const FIELD_MESSAGES: Record<string, string> = {
   code: 'Please enter the code from your authenticator app.',
 }
 
-/** Turns an API error into a message for the user. */
 export function errorMessage(error: unknown, context: ErrorContext): string {
   if (!(error instanceof ApiError)) {
     return "We can't reach the server. Check that the backend is running."
@@ -49,4 +48,11 @@ function formatWait(seconds?: number): string {
   if (!seconds || seconds < 60) return `${seconds ?? 60} seconds`
   const minutes = Math.ceil(seconds / 60)
   return minutes === 1 ? '1 minute' : `${minutes} minutes`
+}
+
+export function passwordProblem(password: string): string | null {
+  if (password.length < 8 || password.length > 72 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return 'Password must be 8-72 characters long and contain at least one letter and one number.'
+  }
+  return null
 }

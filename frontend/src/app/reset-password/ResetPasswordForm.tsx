@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { apiFetch } from '@/lib/api'
-import { errorMessage } from '@/lib/errors'
+import { errorMessage, passwordProblem } from '@/lib/errors'
 import {
   AuthCard,
   CardHeading,
@@ -30,6 +30,12 @@ export function ResetPasswordForm() {
 
     if (password !== confirmation) {
       setError('Passwords do not match.')
+      return
+    }
+
+    const problem = passwordProblem(password)
+    if (problem) {
+      setError(problem)
       return
     }
 
@@ -68,7 +74,7 @@ export function ResetPasswordForm() {
               className={inputClass}
               minLength={8}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 8 characters"
+              placeholder="At least 8 characters, a letter and a number"
               required
               type="password"
               value={password}

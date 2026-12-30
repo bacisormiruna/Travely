@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/lib/api'
 import { useAuth, type LoginOutcome } from '@/lib/auth'
-import { errorMessage } from '@/lib/errors'
+import { errorMessage, passwordProblem } from '@/lib/errors'
 import {
   AuthCard,
   CardHeading,
@@ -51,6 +51,15 @@ export function AuthForm() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
+
+    if (mode === 'register') {
+      const problem = passwordProblem(password)
+      if (problem) {
+        setError(problem)
+        return
+      }
+    }
+
     setPending(true)
 
     try {
@@ -166,7 +175,7 @@ export function AuthForm() {
                 autoComplete="given-name"
                 className={inputClass}
                 onChange={(e) => setFirstName(e.target.value)}
-                placeholder="Alex"
+                placeholder="John"
                 required
                 type="text"
                 value={firstName}
@@ -178,7 +187,7 @@ export function AuthForm() {
                 autoComplete="family-name"
                 className={inputClass}
                 onChange={(e) => setLastName(e.target.value)}
-                placeholder="Ionescu"
+                placeholder="Doe"
                 required
                 type="text"
                 value={lastName}
@@ -193,7 +202,7 @@ export function AuthForm() {
             autoComplete="email"
             className={inputClass}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="alex@email.com"
+            placeholder="johndoe@email.com"
             required
             type="email"
             value={email}
@@ -207,11 +216,14 @@ export function AuthForm() {
             className={inputClass}
             minLength={8}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 8 characters"
+            placeholder={'••••••••'}
             required
             type="password"
             value={password}
           />
+          {mode === 'register' && (
+              <p className="mt-1.5 text-xs text-white/45">At least 8 characters, with a letter and a number.</p>
+          )}
         </label>
 
         <ErrorMessage message={error} />

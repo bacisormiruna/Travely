@@ -7,5 +7,5 @@ public record MfaLoginRequest(
         String mfaToken,
 
         @NotBlank(message = "Code is required")
-        String code          // cod din aplicație SAU cod de rezervă
+        String code          // cod din aplicație
 ) {}

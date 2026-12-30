@@ -23,6 +23,7 @@ public class SecurityConfig {
                                 "/api/auth/login",
                                 "/api/auth/login/2fa",
                                 "/api/auth/refresh",
+                                "/api/auth/logout",
                                 "/api/auth/forgot-password",
                                 "/api/auth/reset-password"
                         ).permitAll()

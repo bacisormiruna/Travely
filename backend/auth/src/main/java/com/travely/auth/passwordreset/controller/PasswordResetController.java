@@ -1,7 +1,7 @@
 package com.travely.auth.passwordreset.controller;
 
-import com.travely.auth.passwordreset.ForgotPasswordRequest;
-import com.travely.auth.passwordreset.ResetPasswordRequest;
+import com.travely.auth.passwordreset.dtos.ForgotPasswordRequest;
+import com.travely.auth.passwordreset.dtos.ResetPasswordRequest;
 import com.travely.auth.passwordreset.service.PasswordResetService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

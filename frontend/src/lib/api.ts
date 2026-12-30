@@ -1,8 +1,3 @@
-// Client for the Travely API (through api-gateway).
-// - the access token lives ONLY in memory (never in localStorage)
-// - the refresh token is an HttpOnly cookie, sent automatically by the browser (credentials: 'include')
-// - on 401 for an authenticated request: a single refresh, then the request is retried
-
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
 
 export type Role = 'ADMIN' | 'TOURIST'
@@ -26,7 +21,6 @@ export type LoginResponse =
   | { mfaRequired: true; mfaToken: string }
   | ({ mfaRequired: false } & AuthResponse)
 
-/** Error in ProblemDetail format, as returned by the Spring services. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -45,8 +39,12 @@ export function setAccessToken(token: string | null) {
   accessToken = token
 }
 
-// Only one refresh at a time: requests that get 401 simultaneously wait for the same one.
-// Two parallel refreshes with the same cookie would look like a stolen token and end the session.
+let onSessionExpired: (() => void) | null = null
+
+export function setSessionExpiredHandler(handler: (() => void) | null) {
+  onSessionExpired = handler
+}
+
 let refreshInFlight: Promise<AuthResponse | null> | null = null
 
 export function refreshSession(): Promise<AuthResponse | null> {
@@ -58,6 +56,7 @@ export function refreshSession(): Promise<AuthResponse | null> {
       .then(async (response) => {
         if (!response.ok) {
           accessToken = null
+          onSessionExpired?.()
           return null
         }
         const data = (await response.json()) as AuthResponse
@@ -75,7 +74,6 @@ export function refreshSession(): Promise<AuthResponse | null> {
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   body?: unknown
-  /** Send the access token. False for login, register, refresh, logout, etc. */
   auth?: boolean
 }
 
@@ -121,7 +119,6 @@ async function toApiError(response: Response): Promise<ApiError> {
     retryAfterSeconds = problem.retryAfterSeconds
     fieldErrors = problem.errors
   } catch {
-    // response without a JSON body
   }
 
   if (retryAfterSeconds === undefined) {

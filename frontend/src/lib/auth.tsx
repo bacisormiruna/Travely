@@ -5,6 +5,7 @@ import {
   apiFetch,
   refreshSession,
   setAccessToken,
+  setSessionExpiredHandler,
   type AuthResponse,
   type LoginResponse,
   type User,
@@ -52,6 +53,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })
   }, [applySession])
 
+  useEffect(() => {
+    setSessionExpiredHandler(() => {
+      setUser(null)
+      setStatus('anonymous')
+    })
+    return () => setSessionExpiredHandler(null)
+  }, [])
+
   const login = useCallback(
     async (email: string, password: string): Promise<LoginOutcome> => {
       const response = await apiFetch<LoginResponse>('/api/auth/login', {
@@ -87,15 +96,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   )
 
   const logout = useCallback(async () => {
-    try {
-      await apiFetch('/api/auth/logout', { method: 'POST' })
-    } catch {
-      // even if the server fails, the user is signed out locally
-    } finally {
-      setAccessToken(null)
-      setUser(null)
-      setStatus('anonymous')
-    }
+    await apiFetch('/api/auth/logout', { method: 'POST' })
+    setAccessToken(null)
+    setUser(null)
+    setStatus('anonymous')
   }, [])
 
   const value = useMemo(

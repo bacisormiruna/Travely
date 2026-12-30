@@ -1,11 +1,23 @@
 'use client'
 
 import Link from 'next/link'
+import { useState } from 'react'
 import { useAuth } from '@/lib/auth'
-import { AuthCard, AuthShell, CardHeading, primaryButtonClass } from '@/components/AuthShell'
+import { AuthCard, AuthShell, CardHeading, ErrorMessage, primaryButtonClass } from '@/components/AuthShell'
 
 export default function HomePage() {
   const { user, status, logout } = useAuth()
+
+  const [logoutError, setLogoutError] = useState<string | null>(null)
+
+  async function handleLogout() {
+    setLogoutError(null)
+    try {
+      await logout()
+    } catch {
+      setLogoutError("We couldn't sign you out. Check your connection and try again.")
+    }
+  }
 
   if (status === 'loading') {
     return (
@@ -33,17 +45,20 @@ export default function HomePage() {
   }
 
   return (
-    <AuthShell>
-      <AuthCard>
-        <CardHeading
-          eyebrow={user.role === 'ADMIN' ? 'Administrator' : 'Traveler'}
-          text={`Signed in as ${user.email}.`}
-          title={`Hi, ${user.firstName}!`}
-        />
-        <button className={primaryButtonClass} onClick={() => logout()} type="button">
-          Sign out
-        </button>
-      </AuthCard>
-    </AuthShell>
+      <AuthShell>
+        <AuthCard>
+          <CardHeading
+              eyebrow={user.role === 'ADMIN' ? 'Administrator' : 'Traveler'}
+              text={`Signed in as ${user.email}.`}
+              title={`Hi, ${user.firstName}!`}
+          />
+          <div className="space-y-4">
+            <ErrorMessage message={logoutError} />
+            <button className={primaryButtonClass} onClick={handleLogout} type="button">
+              Sign out
+            </button>
+          </div>
+        </AuthCard>
+      </AuthShell>
   )
 }
